@@ -6,125 +6,157 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <style>
         body { margin: 0; overflow: hidden; background: #000; font-family: 'Courier New', monospace; touch-action: none; }
-        #ui { position: fixed; top: 20px; left: 20px; color: #ffcc00; text-shadow: 2px 2px 4px #000; z-index: 10; pointer-events: none; }
-        #cam-btn { position: fixed; top: 20px; right: 20px; padding: 10px 14px; font-size: 0.9rem; background: rgba(0,0,0,0.65); color: #ffcc00; border: 1px solid #ffcc00; border-radius: 6px; z-index: 120; font-family: 'Courier New', monospace; font-weight: bold; }
+        #ui { position: fixed; top: 18px; left: 18px; color: #ffcc00; text-shadow: 2px 2px 4px #000; z-index: 10; pointer-events: none; }
+        #ui h2 { margin: 0; font-size: 1.1rem; }
+        #cam-btn { position: fixed; top: 18px; right: 18px; padding: 10px 14px; font-size: 0.9rem; background: rgba(0,0,0,0.65); color: #ffcc00; border: 1px solid #ffcc00; border-radius: 6px; z-index: 120; font-family: 'Courier New', monospace; font-weight: bold; cursor: pointer; }
         #win-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); color: #0f0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 200; }
-        button { padding: 15px 30px; font-size: 1.2rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
+        #win-screen button { padding: 15px 30px; font-size: 1.2rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
 
-        /* Sağ Orta-Üst Küçük Sohbet Kutusu */
+        /* Gelişmiş Kompakt Sohbet Kutusu */
         #chat-box {
             position: fixed;
             top: 44%;
-            right: 24px;
+            right: 18px;
             transform: translateY(-50%);
-            width: 175px;
-            background: rgba(0, 0, 0, 0.58);
-            border: 1px solid rgba(255, 204, 0, 0.45);
-            border-radius: 7px;
+            width: 215px;
+            background: rgba(8, 8, 10, 0.72);
+            border: 1px solid rgba(255, 204, 0, 0.55);
+            border-radius: 9px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
             z-index: 130;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             touch-action: auto;
-            backdrop-filter: blur(2px);
+            backdrop-filter: blur(4px);
+            transition: width 0.2s ease, border-color 0.2s ease;
+        }
+        #chat-box.unread {
+            border-color: #4ade80;
+            box-shadow: 0 0 12px rgba(74, 222, 128, 0.45);
         }
         #chat-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 3px 6px;
-            background: rgba(255, 204, 0, 0.14);
+            padding: 5px 8px;
+            background: linear-gradient(90deg, rgba(255, 204, 0, 0.22), rgba(255, 204, 0, 0.08));
             color: #ffcc00;
-            font-size: 0.68rem;
+            font-size: 0.72rem;
             font-weight: bold;
-            border-bottom: 1px solid rgba(255, 204, 0, 0.25);
+            border-bottom: 1px solid rgba(255, 204, 0, 0.28);
+            user-select: none;
         }
-        #chat-toggle {
-            padding: 0 5px;
-            font-size: 0.75rem;
-            background: transparent;
+        #chat-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #online-badge {
+            font-size: 0.65rem;
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.14);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            padding: 1px 5px;
+            border-radius: 10px;
+        }
+        #chat-actions {
+            display: flex;
+            gap: 4px;
+        }
+        .chat-hdr-btn {
+            padding: 1px 6px;
+            font-size: 0.72rem;
+            background: rgba(0, 0, 0, 0.35);
             color: #ffcc00;
-            border: 1px solid rgba(255, 204, 0, 0.5);
+            border: 1px solid rgba(255, 204, 0, 0.45);
             border-radius: 4px;
-            line-height: 1.15;
+            line-height: 1.2;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
         }
         #name-bar {
             display: none;
-            gap: 3px;
-            padding: 3px 4px;
-            background: rgba(25, 20, 5, 0.9);
-            border-bottom: 1px solid rgba(255, 204, 0, 0.25);
+            gap: 4px;
+            padding: 5px 6px;
+            background: rgba(30, 24, 6, 0.95);
+            border-bottom: 1px solid rgba(255, 204, 0, 0.3);
         }
         #name-input {
             flex: 1;
             min-width: 0;
-            background: rgba(10, 10, 10, 0.9);
-            border: 1px solid rgba(255, 204, 0, 0.35);
-            border-radius: 3px;
-            color: #ffcc00;
-            padding: 3px 5px;
-            font-size: 0.68rem;
-            font-family: 'Courier New', monospace;
-            outline: none;
-        }
-        #name-save {
-            padding: 2px 6px;
-            font-size: 0.66rem;
-            background: rgba(255, 204, 0, 0.22);
-            color: #ffcc00;
+            background: rgba(10, 10, 10, 0.95);
             border: 1px solid rgba(255, 204, 0, 0.45);
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-        }
-        #chat-messages {
-            height: 72px;
-            overflow-y: auto;
+            border-radius: 4px;
+            color: #ffcc00;
             padding: 4px 6px;
-            font-size: 0.68rem;
-            color: #eee;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            word-break: break-word;
-            touch-action: pan-y;
-        }
-        .chat-line { line-height: 1.2; }
-        .chat-name { color: #ffcc00; font-weight: bold; }
-        .chat-sys { color: #9ca3af; font-style: italic; }
-        #chat-form {
-            display: flex;
-            border-top: 1px solid rgba(255, 204, 0, 0.25);
-        }
-        #chat-input {
-            flex: 1;
-            min-width: 0;
-            background: rgba(15, 15, 15, 0.85);
-            border: none;
-            color: #fff;
-            padding: 5px 6px;
             font-size: 0.7rem;
             font-family: 'Courier New', monospace;
             outline: none;
         }
-        #chat-send {
-            padding: 4px 7px;
+        #name-save {
+            padding: 3px 7px;
             font-size: 0.68rem;
-            background: rgba(255, 204, 0, 0.2);
+            background: rgba(255, 204, 0, 0.25);
             color: #ffcc00;
-            border: none;
-            border-left: 1px solid rgba(255, 204, 0, 0.25);
+            border: 1px solid rgba(255, 204, 0, 0.5);
+            border-radius: 4px;
             font-family: 'Courier New', monospace;
             font-weight: bold;
+            cursor: pointer;
+        }
+        #chat-messages {
+            height: 105px;
+            overflow-y: auto;
+            padding: 6px 8px;
+            font-size: 0.72rem;
+            color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            word-break: break-word;
+            touch-action: pan-y;
+        }
+        #chat-messages::-webkit-scrollbar { width: 4px; }
+        #chat-messages::-webkit-scrollbar-thumb { background: rgba(255, 204, 0, 0.35); border-radius: 4px; }
+        .chat-line { line-height: 1.28; }
+        .chat-name { color: #ffcc00; font-weight: bold; }
+        .chat-self { color: #38bdf8; font-weight: bold; }
+        .chat-sys { color: #9ca3af; font-style: italic; font-size: 0.67rem; }
+        #chat-form {
+            display: flex;
+            border-top: 1px solid rgba(255, 204, 0, 0.28);
+            background: rgba(12, 12, 14, 0.92);
+        }
+        #chat-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 6px 7px;
+            font-size: 0.72rem;
+            font-family: 'Courier New', monospace;
+            outline: none;
+        }
+        #chat-send {
+            padding: 5px 9px;
+            font-size: 0.7rem;
+            background: rgba(255, 204, 0, 0.22);
+            color: #ffcc00;
+            border: none;
+            border-left: 1px solid rgba(255, 204, 0, 0.28);
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
         }
         #chat-box.minimized #chat-messages,
         #chat-box.minimized #chat-form,
-        #chat-box.minimized #name-bar {
+        #chat-box.minimized #name-bar,
+        #chat-box.minimized #name-edit-btn {
             display: none !important;
         }
-        #chat-box.minimized {
-            width: 96px;
-        }
+        #chat-box.minimized { width: 125px; }
 
         #joy-base { position: fixed; bottom: 40px; left: 40px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
         #joy-stick { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0.5; }
@@ -132,26 +164,33 @@
     </style>
     <script src="./content/Three.js"></script>
     <script src="./content/LoadMesh.java"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 </head>
 <body>
     <div id="ui"><h2 id="msg">Görev: Anahtarı Bul Ve Git!</h2></div>
     <button id="cam-btn" type="button">3. Şahıs</button>
 
-    <!-- Sağ Orta-Üst Sohbet -->
+    <!-- Gelişmiş Sağ Orta Sohbet -->
     <div id="chat-box">
         <div id="chat-header">
-            <span>💬 Sohbet</span>
-            <button id="chat-toggle" type="button">_</button>
+            <div id="chat-title-wrap">
+                <span id="chat-title">💬 Sohbet</span>
+                <span id="online-badge">● 1</span>
+            </div>
+            <div id="chat-actions">
+                <button id="name-edit-btn" class="chat-hdr-btn" type="button" title="İsim Değiştir">✎</button>
+                <button id="chat-toggle" class="chat-hdr-btn" type="button">_</button>
+            </div>
         </div>
         <div id="name-bar">
-            <input id="name-input" type="text" maxlength="16" placeholder="İsim gir..." />
-            <button id="name-save" type="button">Tamam</button>
+            <input id="name-input" type="text" maxlength="16" placeholder="Yeni adın..." />
+            <button id="name-save" type="button">Kaydet</button>
         </div>
         <div id="chat-messages">
-            <div class="chat-line chat-sys">Sohbete hoş geldin!</div>
+            <div class="chat-line chat-sys">Zindan ağına bağlanılıyor...</div>
         </div>
         <form id="chat-form" autocomplete="off">
-            <input id="chat-input" type="text" maxlength="100" placeholder="Mesaj yaz..." />
+            <input id="chat-input" type="text" maxlength="120" placeholder="Mesaj yaz..." />
             <button id="chat-send" type="submit">Gönder</button>
         </form>
     </div>
@@ -167,33 +206,47 @@
 
         // --- Sohbet Sistemi ---
         const chatBox = document.getElementById('chat-box');
+        const chatTitle = document.getElementById('chat-title');
+        const onlineBadge = document.getElementById('online-badge');
         const chatMessages = document.getElementById('chat-messages');
         const chatForm = document.getElementById('chat-form');
         const chatInput = document.getElementById('chat-input');
         const chatToggle = document.getElementById('chat-toggle');
+        const nameEditBtn = document.getElementById('name-edit-btn');
         const nameBar = document.getElementById('name-bar');
         const nameInput = document.getElementById('name-input');
         const nameSave = document.getElementById('name-save');
 
-        let playerName = "Oyuncu#" + Math.floor(100 + Math.random() * 900);
+        let playerName = "Gezgin#" + Math.floor(100 + Math.random() * 900);
         let customNameSet = false;
+        let unreadCount = 0;
 
         ['touchstart', 'touchmove', 'touchend', 'mousedown', 'click'].forEach(evt => {
             chatBox.addEventListener(evt, (e) => e.stopPropagation());
         });
 
-        chatInput.addEventListener('focus', () => {
-            if (!customNameSet) {
-                nameBar.style.display = 'flex';
+        nameEditBtn.addEventListener('click', () => {
+            const isOpen = nameBar.style.display === 'flex';
+            nameBar.style.display = isOpen ? 'none' : 'flex';
+            if (!isOpen) {
+                nameInput.value = customNameSet ? playerName : "";
+                nameInput.focus();
             }
+        });
+
+        chatInput.addEventListener('focus', () => {
+            clearUnread();
+            if (!customNameSet) nameBar.style.display = 'flex';
         });
 
         function applyCustomName() {
             const val = nameInput.value.trim();
-            if (val) {
+            if (val && val !== playerName) {
+                const oldName = playerName;
                 playerName = val;
                 customNameSet = true;
-                addChatMessage("", "Adın '" + playerName + "' olarak ayarlandı.", true);
+                addChatMessage("", "Adın '" + playerName + "' oldu.", true);
+                broadcast({ type: 'sys', text: oldName + " adını '" + playerName + "' yaptı." });
             }
             nameBar.style.display = 'none';
         }
@@ -207,67 +260,43 @@
             }
         });
 
+        function clearUnread() {
+            unreadCount = 0;
+            chatBox.classList.remove('unread');
+            chatTitle.innerText = "💬 Sohbet";
+        }
+
         chatToggle.addEventListener('click', () => {
             chatBox.classList.toggle('minimized');
-            chatToggle.innerText = chatBox.classList.contains('minimized') ? "+" : "_";
+            const minimized = chatBox.classList.contains('minimized');
+            chatToggle.innerText = minimized ? "+" : "_";
+            if (!minimized) clearUnread();
         });
 
-        function addChatMessage(sender, text, isSystem = false) {
+        function addChatMessage(sender, text, isSystem = false, isSelf = false) {
             const line = document.createElement('div');
             line.className = 'chat-line' + (isSystem ? ' chat-sys' : '');
             if (isSystem) {
                 line.textContent = text;
             } else {
                 const nameSpan = document.createElement('span');
-                nameSpan.className = 'chat-name';
+                nameSpan.className = isSelf ? 'chat-self' : 'chat-name';
                 nameSpan.textContent = sender + ": ";
                 line.appendChild(nameSpan);
                 line.appendChild(document.createTextNode(text));
             }
             chatMessages.appendChild(line);
             chatMessages.scrollTop = chatMessages.scrollHeight;
-            while (chatMessages.children.length > 40) {
+            while (chatMessages.children.length > 50) {
                 chatMessages.removeChild(chatMessages.firstChild);
             }
-        }
 
-        // Çok kişili sunucu adresi (sunucu kurduğunda burayı kendi ws:// adresinle değiştir)
-        const WS_URL = ""; 
-        let socket = null;
-        if (WS_URL) {
-            try {
-                socket = new WebSocket(WS_URL);
-                socket.onopen = () => addChatMessage("", "Sunucuya bağlanıldı.", true);
-                socket.onmessage = (event) => {
-                    try {
-                        const data = JSON.parse(event.data);
-                        if (data.type === 'chat' && data.text) {
-                            addChatMessage(data.sender || "Oyuncu", data.text);
-                        }
-                    } catch (_) {}
-                };
-                socket.onclose = () => addChatMessage("", "Bağlantı kesildi.", true);
-            } catch (_) {}
-        }
-
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (!customNameSet && nameInput.value.trim()) {
-                playerName = nameInput.value.trim();
-                customNameSet = true;
-                nameBar.style.display = 'none';
+            if (!isSelf && !isSystem && chatBox.classList.contains('minimized')) {
+                unreadCount++;
+                chatBox.classList.add('unread');
+                chatTitle.innerText = "💬 (" + unreadCount + ")";
             }
-            const text = chatInput.value.trim();
-            if (!text) return;
-
-            if (socket && socket.readyState === WebSocket.OPEN) {
-                socket.send(JSON.stringify({ type: 'chat', sender: playerName, text }));
-            } else {
-                addChatMessage(playerName, text);
-            }
-            chatInput.value = "";
-            chatInput.blur();
-        });
+        }
 
         // --- Oyun Sahnesi ---
         const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -319,6 +348,7 @@
         camera.add(fpsTorchMount);
 
         let torchMesh = null;
+        let baseTorchTemplate = null;
         const torchLight = new THREE.PointLight(0xffaa00, 1.5, 15);
         torchLight.position.set(0, 0.35, 0);
 
@@ -451,10 +481,20 @@
         scene.add(ambientLight);
         
         loader.load('content/meshes/torch.glb', (gltf) => {
+            baseTorchTemplate = gltf.scene.clone();
             torchMesh = gltf.scene; 
             torchMesh.position.set(0, 0, 0);
             torchMesh.add(torchLight);
             attachTorchToMode();
+
+            Object.values(remotePlayers).forEach(rp => {
+                if (!rp.hasTorch) {
+                    const rTorch = baseTorchTemplate.clone();
+                    rTorch.scale.set(0.38, 0.38, 0.38);
+                    rp.hand.add(rTorch);
+                    rp.hasTorch = true;
+                }
+            });
         });
 
         keyLight = new THREE.PointLight(0xffcc00, 0.8, 8);
@@ -462,13 +502,213 @@
             keyMesh = gltf.scene; 
             keyMesh.scale.set(0.003, 0.003, 0.003); 
             keyMesh.position.set(16, 0.8, 10);
-            scene.add(keyMesh);
-            keyLight.position.set(16, 0.8, 10); 
-            scene.add(keyLight);
+            if (!hasKey) {
+                scene.add(keyMesh);
+                keyLight.position.set(16, 0.8, 10); 
+                scene.add(keyLight);
+            }
         });
 
+        function collectKey(byRemote = false) {
+            if (hasKey) return;
+            hasKey = true;
+            if (keyMesh) scene.remove(keyMesh);
+            if (keyLight) scene.remove(keyLight);
+            document.getElementById('msg').innerText = "Anahtar Alındı!";
+            if (byRemote) {
+                addChatMessage("", "Takım arkadaşın anahtarı aldı!", true);
+            } else {
+                broadcast({ type: 'key_collected' });
+            }
+        }
+
+        // --- Otomatik Küresel Lobi (Oda Kurma Yok, Direkt Bağlantı) ---
+        const LOBBY_PREFIX = "aliefekuluz-zindan-slot-";
+        const MAX_SLOTS = 8;
+        const remotePlayers = {};
+        const connections = {};
+        const remoteColors = [0x38bdf8, 0x4ade80, 0xf472b6, 0xfb923c, 0xa78bfa, 0xfacc15];
+        let colorIdx = 0;
+        let peer = null;
+        let mySlotIndex = 0;
+
+        function updateOnlineCount() {
+            const total = Object.keys(connections).length + 1;
+            onlineBadge.innerText = "● " + total;
+        }
+
+        function createRemotePlayerMesh(peerId) {
+            if (remotePlayers[peerId]) return remotePlayers[peerId];
+
+            const color = remoteColors[colorIdx % remoteColors.length];
+            colorIdx++;
+            const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.15 });
+            const capsule = createCapsule(0.45, 0.96, mat);
+            capsule.position.set(0, 0.94, 12);
+
+            const hand = new THREE.Object3D();
+            hand.position.set(0.6, 0.12, -0.5);
+            capsule.add(hand);
+
+            const rLight = new THREE.PointLight(0xffaa00, 1.1, 10);
+            rLight.position.set(0.6, 0.45, -0.5);
+            capsule.add(rLight);
+
+            let hasTorch = false;
+            if (baseTorchTemplate) {
+                const rTorch = baseTorchTemplate.clone();
+                rTorch.scale.set(0.38, 0.38, 0.38);
+                hand.add(rTorch);
+                hasTorch = true;
+            }
+
+            scene.add(capsule);
+            remotePlayers[peerId] = {
+                mesh: capsule,
+                hand,
+                targetPos: new THREE.Vector3(0, 0.94, 12),
+                targetRotY: 0,
+                hasTorch
+            };
+            return remotePlayers[peerId];
+        }
+
+        function removeRemotePlayer(peerId) {
+            if (remotePlayers[peerId]) {
+                scene.remove(remotePlayers[peerId].mesh);
+                delete remotePlayers[peerId];
+            }
+            delete connections[peerId];
+            updateOnlineCount();
+        }
+
+        function broadcast(data) {
+            Object.values(connections).forEach(conn => {
+                if (conn && conn.open) conn.send(data);
+            });
+        }
+
+        function setupConnection(conn) {
+            const pid = conn.peer;
+            if (connections[pid]) return;
+            connections[pid] = conn;
+
+            conn.on('open', () => {
+                createRemotePlayerMesh(pid);
+                updateOnlineCount();
+                addChatMessage("", "Bir oyuncu zindana girdi.", true);
+
+                conn.send({
+                    type: 'state',
+                    x: playerPos.x,
+                    y: playerPos.y - 0.76,
+                    z: playerPos.z,
+                    rotY: camera.rotation.y,
+                    hasKey: hasKey
+                });
+            });
+
+            conn.on('data', (data) => {
+                if (!data || typeof data !== 'object') return;
+
+                if (data.type === 'move') {
+                    const rp = createRemotePlayerMesh(pid);
+                    rp.targetPos.set(data.x, data.y, data.z);
+                    rp.targetRotY = data.rotY;
+                } else if (data.type === 'state') {
+                    const rp = createRemotePlayerMesh(pid);
+                    rp.mesh.position.set(data.x, data.y, data.z);
+                    rp.targetPos.set(data.x, data.y, data.z);
+                    rp.targetRotY = data.rotY;
+                    if (data.hasKey && !hasKey) collectKey(true);
+                } else if (data.type === 'chat' && data.text) {
+                    addChatMessage(data.sender || "Oyuncu", data.text, false, false);
+                } else if (data.type === 'sys' && data.text) {
+                    addChatMessage("", data.text, true);
+                } else if (data.type === 'key_collected') {
+                    collectKey(true);
+                } else if (data.type === 'win') {
+                    triggerWinScreen(false);
+                }
+            });
+
+            conn.on('close', () => {
+                addChatMessage("", "Bir oyuncu ayrıldı.", true);
+                removeRemotePlayer(pid);
+            });
+
+            conn.on('error', () => removeRemotePlayer(pid));
+        }
+
+        function connectToOtherSlots(myId) {
+            for (let i = 0; i < MAX_SLOTS; i++) {
+                const targetId = LOBBY_PREFIX + i;
+                if (targetId !== myId && !connections[targetId]) {
+                    const conn = peer.connect(targetId, { reliable: true });
+                    setupConnection(conn);
+                }
+            }
+        }
+
+        function claimLobbySlot(slot) {
+            if (typeof Peer === 'undefined') {
+                addChatMessage("", "Bağlantı modülü yüklenemedi.", true);
+                return;
+            }
+            if (slot >= MAX_SLOTS) {
+                // Tüm sabit slotlar doluysa rastgele ID ile bağlan
+                peer = new Peer();
+            } else {
+                peer = new Peer(LOBBY_PREFIX + slot);
+            }
+
+            peer.on('open', (id) => {
+                addChatMessage("", "Zindan ağına bağlandın!", true);
+                updateOnlineCount();
+                connectToOtherSlots(id);
+            });
+
+            peer.on('connection', (conn) => {
+                setupConnection(conn);
+            });
+
+            peer.on('error', (err) => {
+                if (err.type === 'unavailable-id' && slot < MAX_SLOTS) {
+                    peer.destroy();
+                    claimLobbySlot(slot + 1);
+                }
+            });
+        }
+
+        claimLobbySlot(mySlotIndex);
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!customNameSet && nameInput.value.trim()) {
+                playerName = nameInput.value.trim();
+                customNameSet = true;
+                nameBar.style.display = 'none';
+            }
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            addChatMessage(playerName, text, false, true);
+            broadcast({ type: 'chat', sender: playerName, text });
+            chatInput.value = "";
+            chatInput.blur();
+        });
+
+        // --- Kontroller (Dokunmatik + Klavye) ---
         let moveX = 0, moveZ = 0, joyId = null, lookId = null, lastX, lastY;
         const stick = document.getElementById('joy-stick');
+        const keys = {};
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement.tagName === 'INPUT') return;
+            keys[e.code] = true;
+            if (e.code === 'Space' && canJump) { velocityY = jumpForce; canJump = false; }
+        });
+        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
         document.addEventListener('touchstart', (e) => {
             if (isGameWon) return;
@@ -516,13 +756,29 @@
             }
         });
 
+        function triggerWinScreen(notifyOthers = true) {
+            if (isGameWon) return;
+            isGameWon = true;
+            moveX = 0; moveZ = 0;
+            joyId = null; lookId = null;
+            stick.style.transform = 'translate(-50%,-50%)';
+            if (windSound.isPlaying) windSound.stop();
+            if (footstepSound.isPlaying) footstepSound.stop();
+            if (notifyOthers) broadcast({ type: 'win' });
+            document.getElementById('win-screen').style.display = 'flex';
+            renderer.render(scene, camera);
+        }
+
         const ray = new THREE.Raycaster();
         function checkCol(dir) { ray.set(playerPos, dir); const hit = ray.intersectObjects(collisionObjects); return hit.length > 0 && hit[0].distance < 1.2; }
+
+        let lastNetSend = 0;
 
         function animate() {
             if (isGameWon) return;
             requestAnimationFrame(animate);
-            const time = Date.now() * 0.002;
+            const now = Date.now();
+            const time = now * 0.002;
 
             torchLight.intensity = 1.3 + Math.sin(time * 5) * 0.2;
 
@@ -545,9 +801,18 @@
             }
             posAttr.needsUpdate = true;
 
+            let inputX = moveX;
+            let inputZ = moveZ;
+            if (keys['KeyW'] || keys['ArrowUp']) inputZ = -1;
+            if (keys['KeyS'] || keys['ArrowDown']) inputZ = 1;
+            if (keys['KeyA']) inputX = -1;
+            if (keys['KeyD']) inputX = 1;
+            if (keys['ArrowLeft']) camera.rotation.y += 0.035;
+            if (keys['ArrowRight']) camera.rotation.y -= 0.035;
+
             const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
             const side = new THREE.Vector3().crossVectors(camera.up, fwd).normalize().negate();
-            const moveVec = fwd.multiplyScalar(-moveZ * 0.06).add(side.multiplyScalar(moveX * 0.06));
+            const moveVec = fwd.multiplyScalar(-inputZ * 0.06).add(side.multiplyScalar(inputX * 0.06));
 
             if(moveVec.length() > 0.01) {
                 if(!checkCol(moveVec.clone().normalize())) {
@@ -570,23 +835,31 @@
                 camera.position.copy(playerPos);
             }
 
+            Object.values(remotePlayers).forEach(rp => {
+                rp.mesh.position.lerp(rp.targetPos, 0.25);
+                rp.mesh.rotation.y += (rp.targetRotY - rp.mesh.rotation.y) * 0.25;
+            });
+
+            if (now - lastNetSend > 50 && Object.keys(connections).length > 0) {
+                lastNetSend = now;
+                broadcast({
+                    type: 'move',
+                    x: Number(playerPos.x.toFixed(3)),
+                    y: Number((playerPos.y - 0.76).toFixed(3)),
+                    z: Number(playerPos.z.toFixed(3)),
+                    rotY: Number(camera.rotation.y.toFixed(3))
+                });
+            }
+
             if (keyMesh && !hasKey) {
                 keyMesh.rotation.y += 0.04; keyMesh.position.y = 0.7 + Math.sin(time) * 0.25;
                 keyLight.position.y = keyMesh.position.y;
                 if (playerPos.distanceTo(keyMesh.position) < 2) {
-                    hasKey = true; scene.remove(keyMesh); scene.remove(keyLight);
-                    document.getElementById('msg').innerText = "Anahtar Alındı!";
+                    collectKey(false);
                 }
             }
             if (playerPos.distanceTo(doorMesh.position) < 2.5 && hasKey) {
-                isGameWon = true;
-                moveX = 0; moveZ = 0;
-                joyId = null; lookId = null;
-                stick.style.transform = 'translate(-50%,-50%)';
-                if (windSound.isPlaying) windSound.stop();
-                if (footstepSound.isPlaying) footstepSound.stop();
-                document.getElementById('win-screen').style.display = 'flex';
-                renderer.render(scene, camera);
+                triggerWinScreen(true);
                 return;
             }
 
@@ -597,4 +870,3 @@
     </script>
 </body>
 </html>
- 
