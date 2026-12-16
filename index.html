@@ -8,6 +8,7 @@
         body { margin: 0; overflow: hidden; background: #000; font-family: 'Courier New', monospace; touch-action: none; }
         #ui { position: fixed; top: 18px; left: 18px; color: #ffcc00; text-shadow: 2px 2px 4px #000; z-index: 10; pointer-events: none; }
         #ui h2 { margin: 0; font-size: 1.1rem; }
+        #pc-hint { margin-top: 5px; font-size: 0.72rem; color: rgba(255, 204, 0, 0.78); display: none; }
         #cam-btn { position: fixed; top: 18px; right: 18px; padding: 10px 14px; font-size: 0.9rem; background: rgba(0,0,0,0.65); color: #ffcc00; border: 1px solid #ffcc00; border-radius: 6px; z-index: 120; font-family: 'Courier New', monospace; font-weight: bold; cursor: pointer; }
         #win-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); color: #0f0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 200; }
         #win-screen button { padding: 15px 30px; font-size: 1.2rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
@@ -161,13 +162,24 @@
         #joy-base { position: fixed; bottom: 40px; left: 40px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
         #joy-stick { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0.5; }
         #jump-btn { position: fixed; bottom: 50px; right: 40px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
+
+        body.is-pc #joy-base,
+        body.is-pc #jump-btn {
+            display: none !important;
+        }
+        body.is-pc #pc-hint {
+            display: block;
+        }
     </style>
     <script src="./content/Three.js"></script>
     <script src="./content/LoadMesh.java"></script>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 </head>
 <body>
-    <div id="ui"><h2 id="msg">Görev: Anahtarı Bul Ve Git!</h2></div>
+    <div id="ui">
+        <h2 id="msg">Görev: Anahtarı Bul Ve Git!</h2>
+        <div id="pc-hint">WASD: Hareket · Shift: Koş · Space: Zıpla · C: Kamera · Fare: Bakış (ESC: Çık)</div>
+    </div>
     <button id="cam-btn" type="button">3. Şahıs</button>
 
     <!-- Gelişmiş Sağ Orta Sohbet -->
@@ -200,6 +212,11 @@
     <div id="win-screen"><h1>🔓 Zindandan Kaçtın!</h1><button onclick="location.reload()">Tekrar Oyna!</button></div>
 
     <script>
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (!isTouchDevice) {
+            document.body.classList.add('is-pc');
+        }
+
         if (typeof THREE === 'undefined') {
             document.getElementById('msg').innerText = "Hata: Kütüphaneler yüklenemedi!";
         }
@@ -236,6 +253,7 @@
 
         chatInput.addEventListener('focus', () => {
             clearUnread();
+            if (document.pointerLockElement) document.exitPointerLock();
             if (!customNameSet) nameBar.style.display = 'flex';
         });
 
@@ -363,14 +381,16 @@
             }
         }
 
-        const camBtn = document.getElementById('cam-btn');
-        camBtn.addEventListener('click', () => {
+        function toggleCameraMode() {
             if (isGameWon) return;
             isThirdPerson = !isThirdPerson;
             playerCapsule.visible = isThirdPerson;
             camBtn.innerText = isThirdPerson ? "1. Şahıs" : "3. Şahıs";
             attachTorchToMode();
-        });
+        }
+
+        const camBtn = document.getElementById('cam-btn');
+        camBtn.addEventListener('click', toggleCameraMode);
 
         const listener = new THREE.AudioListener();
         camera.add(listener);
@@ -392,6 +412,16 @@
                 windSound.play();
             }
         });
+
+        function unlockAudio() {
+            if (listener.context.state !== 'running') {
+                listener.context.resume().then(() => {
+                    if (!isGameWon && windSound.buffer && !windSound.isPlaying) windSound.play();
+                });
+            } else if (windSound.buffer && !windSound.isPlaying && !isGameWon) {
+                windSound.play();
+            }
+        }
 
         const loader = new THREE.GLTFLoader();
         const texLoader = new THREE.TextureLoader();
@@ -522,7 +552,7 @@
             }
         }
 
-        // --- Otomatik Küresel Lobi (Oda Kurma Yok, Direkt Bağlantı) ---
+        // --- Otomatik Küresel Lobi ---
         const LOBBY_PREFIX = "aliefekuluz-zindan-slot-";
         const MAX_SLOTS = 8;
         const remotePlayers = {};
@@ -656,7 +686,6 @@
                 return;
             }
             if (slot >= MAX_SLOTS) {
-                // Tüm sabit slotlar doluysa rastgele ID ile bağlan
                 peer = new Peer();
             } else {
                 peer = new Peer(LOBBY_PREFIX + slot);
@@ -698,28 +727,65 @@
             chatInput.blur();
         });
 
-        // --- Kontroller (Dokunmatik + Klavye) ---
+        // --- Kontroller (PC Klavye + Fare + Dokunmatik) ---
         let moveX = 0, moveZ = 0, joyId = null, lookId = null, lastX, lastY;
+        let isMouseDragging = false, lastMouseX = 0, lastMouseY = 0;
         const stick = document.getElementById('joy-stick');
         const keys = {};
 
         window.addEventListener('keydown', (e) => {
-            if (document.activeElement.tagName === 'INPUT') return;
+            if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+                if (e.code === 'Escape') document.activeElement.blur();
+                return;
+            }
+            unlockAudio();
             keys[e.code] = true;
-            if (e.code === 'Space' && canJump) { velocityY = jumpForce; canJump = false; }
+            if (e.code === 'Space' && canJump && !isGameWon) { velocityY = jumpForce; canJump = false; }
+            if ((e.code === 'KeyC' || e.code === 'KeyV') && !isGameWon) toggleCameraMode();
+            if (e.code === 'Enter') {
+                e.preventDefault();
+                if (chatBox.classList.contains('minimized')) {
+                    chatBox.classList.remove('minimized');
+                    chatToggle.innerText = "_";
+                    clearUnread();
+                }
+                chatInput.focus();
+            }
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+        // PC Fare Bakışı (Pointer Lock + Sürükle-Bak)
+        renderer.domElement.addEventListener('mousedown', (e) => {
+            if (isGameWon || e.button !== 0) return;
+            unlockAudio();
+            isMouseDragging = true;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            if (!isTouchDevice && renderer.domElement.requestPointerLock && document.pointerLockElement !== renderer.domElement) {
+                renderer.domElement.requestPointerLock();
+            }
+        });
+
+        window.addEventListener('mouseup', () => { isMouseDragging = false; });
+
+        window.addEventListener('mousemove', (e) => {
+            if (isGameWon) return;
+            if (document.pointerLockElement === renderer.domElement) {
+                camera.rotation.y -= e.movementX * 0.0025;
+                let newRotX = camera.rotation.x - e.movementY * 0.0025;
+                camera.rotation.x = Math.max(-Math.PI/2.5, Math.min(Math.PI/2.5, newRotX));
+            } else if (isMouseDragging) {
+                camera.rotation.y -= (e.clientX - lastMouseX) * 0.0045;
+                let newRotX = camera.rotation.x - (e.clientY - lastMouseY) * 0.0045;
+                camera.rotation.x = Math.max(-Math.PI/2.5, Math.min(Math.PI/2.5, newRotX));
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+            }
+        });
+
         document.addEventListener('touchstart', (e) => {
             if (isGameWon) return;
-
-            if (listener.context.state !== 'running') {
-                listener.context.resume().then(() => {
-                    if (!isGameWon && windSound.buffer && !windSound.isPlaying) windSound.play();
-                });
-            } else if (windSound.buffer && !windSound.isPlaying) {
-                windSound.play();
-            }
+            unlockAudio();
 
             for(let t of e.changedTouches) {
                 if(t.target.id === 'jump-btn') { if(canJump) { velocityY = jumpForce; canJump = false; } }
@@ -759,6 +825,7 @@
         function triggerWinScreen(notifyOthers = true) {
             if (isGameWon) return;
             isGameWon = true;
+            if (document.pointerLockElement) document.exitPointerLock();
             moveX = 0; moveZ = 0;
             joyId = null; lookId = null;
             stick.style.transform = 'translate(-50%,-50%)';
@@ -803,16 +870,20 @@
 
             let inputX = moveX;
             let inputZ = moveZ;
-            if (keys['KeyW'] || keys['ArrowUp']) inputZ = -1;
-            if (keys['KeyS'] || keys['ArrowDown']) inputZ = 1;
-            if (keys['KeyA']) inputX = -1;
-            if (keys['KeyD']) inputX = 1;
-            if (keys['ArrowLeft']) camera.rotation.y += 0.035;
-            if (keys['ArrowRight']) camera.rotation.y -= 0.035;
+            const typingInChat = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+            if (!typingInChat) {
+                if (keys['KeyW'] || keys['ArrowUp']) inputZ = -1;
+                if (keys['KeyS'] || keys['ArrowDown']) inputZ = 1;
+                if (keys['KeyA']) inputX = -1;
+                if (keys['KeyD']) inputX = 1;
+                if (keys['ArrowLeft']) camera.rotation.y += 0.035;
+                if (keys['ArrowRight']) camera.rotation.y -= 0.035;
+            }
 
+            const speed = (!typingInChat && (keys['ShiftLeft'] || keys['ShiftRight'])) ? 0.095 : 0.06;
             const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
             const side = new THREE.Vector3().crossVectors(camera.up, fwd).normalize().negate();
-            const moveVec = fwd.multiplyScalar(-inputZ * 0.06).add(side.multiplyScalar(inputX * 0.06));
+            const moveVec = fwd.multiplyScalar(-inputZ * speed).add(side.multiplyScalar(inputX * speed));
 
             if(moveVec.length() > 0.01) {
                 if(!checkCol(moveVec.clone().normalize())) {
