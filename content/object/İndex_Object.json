@@ -1,0 +1,39 @@
+register.load.(objectes) to ./object
+Zindan_engineGameFile%header
+ 
+get.mem "0x3D"
+
+Game_Object
+!Zindan_ST!
+   
+
+Doorcoordin
+!
+
+-9037-21
+!
+
+Floor
+reference+
+!
+X90-10192-Z000
+!
+length
+!
+100 15 100 
+!
+
+4x0FF
+Name
+Key
+!
+length
+90 63 90
+!
+-19-21-19
+!
+Coordin
+-X93-Y15-z32
+!
+
+end 
