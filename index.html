@@ -7,47 +7,52 @@
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; overflow: hidden; background: #000; font-family: 'Courier New', monospace; touch-action: none; max-width: 100vw; }
-        #ui { position: fixed; top: 14px; left: 16px; color: #ffcc00; text-shadow: 2px 2px 4px #000; z-index: 10; pointer-events: none; }
+        #ui { position: fixed; top: 16px; left: 18px; color: #ffcc00; text-shadow: 2px 2px 4px #000; z-index: 10; pointer-events: none; }
         #ui h2 { margin: 0 0 3px 0; font-size: 1.05rem; }
         #mp-status { font-size: 0.72rem; color: #9ca3af; }
-        #cam-btn { position: fixed; top: 14px; right: 16px; padding: 9px 13px; font-size: 0.85rem; background: rgba(0,0,0,0.65); color: #ffcc00; border: 1px solid #ffcc00; border-radius: 6px; z-index: 120; font-family: 'Courier New', monospace; font-weight: bold; cursor: pointer; }
+        #cam-btn { position: fixed; top: 16px; right: 18px; padding: 9px 13px; font-size: 0.85rem; background: rgba(0,0,0,0.65); color: #ffcc00; border: 1px solid #ffcc00; border-radius: 6px; z-index: 120; font-family: 'Courier New', monospace; font-weight: bold; cursor: pointer; }
         #win-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.94); color: #0f0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; z-index: 200; overflow-y: auto; text-align: center; }
         #win-screen h1 { margin: 0; font-size: 1.7rem; }
         button { padding: 12px 24px; font-size: 1.05rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
 
-        /* Kenarları siyah/çerçevesiz sade reklam yuvaları */
-        .site-ad-bar {
+        /* Sadece en altta tek küçük reklam */
+        .site-ad-bottom {
             position: fixed;
+            bottom: 4px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 190;
             display: flex;
             justify-content: center;
             align-items: center;
-            max-width: 100vw;
+            max-width: 96vw;
+            height: 68px;
             background: transparent;
             border: none;
             pointer-events: none;
+            overflow: hidden;
         }
-        .site-ad-top { top: 2px; }
-        .site-ad-bottom { bottom: 2px; }
 
         .ad-slot-box {
             display: flex;
             justify-content: center;
             align-items: center;
-            max-width: 100%;
             background: transparent;
             pointer-events: auto;
         }
+        .site-ad-bottom .ad-slot-box {
+            transform: scale(0.26);
+            transform-origin: center center;
+        }
         .ad-slot-box iframe {
-            max-width: 100% !important;
             border: 0 !important;
             background: transparent !important;
             display: block;
         }
         #win-ad-slot {
-            margin-top: 6px;
+            margin-top: 8px;
+            transform: scale(0.85);
+            transform-origin: top center;
         }
 
         /* Sağ Orta-Üst Küçük Sohbet Kutusu */
@@ -165,28 +170,22 @@
             width: 96px;
         }
 
-        #joy-base { position: fixed; bottom: 32px; left: 28px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
+        #joy-base { position: fixed; bottom: 78px; left: 28px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
         #joy-stick { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0.5; }
-        #jump-btn { position: fixed; bottom: 42px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
+        #jump-btn { position: fixed; bottom: 84px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
 
         @media (max-width: 520px) {
-            #ui { top: 58px; left: 12px; }
-            #ui h2 { font-size: 0.95rem; }
-            #cam-btn { top: 58px; right: 12px; padding: 8px 10px; font-size: 0.8rem; }
+            .site-ad-bottom { height: 54px; }
+            .site-ad-bottom .ad-slot-box { transform: scale(0.9); }
             #chat-box { width: 145px; right: 10px; }
-            #joy-base { bottom: 62px; left: 16px; width: 88px; height: 88px; }
-            #jump-btn { bottom: 70px; right: 16px; width: 62px; height: 62px; }
+            #joy-base { bottom: 68px; left: 16px; width: 88px; height: 88px; }
+            #jump-btn { bottom: 74px; right: 16px; width: 62px; height: 62px; }
         }
     </style>
     <script src="./content/Three.js"></script>
     <script src="./content/LoadMesh.java"></script>
 </head>
 <body>
-    <!-- Sayfa En Üstü Reklam -->
-    <div class="site-ad-bar site-ad-top">
-        <div id="top-ad-slot" class="ad-slot-box"></div>
-    </div>
-
     <div id="ui">
         <h2 id="msg">Görev: Anahtarı Bul Ve Git!</h2>
         <div id="mp-status">Çevrimdışı mod (Tek Oyunculu)</div>
@@ -222,38 +221,26 @@
         <div id="win-ad-slot" class="ad-slot-box"></div>
     </div>
 
-    <!-- Sayfa En Altı Reklam -->
-    <div class="site-ad-bar site-ad-bottom">
+    <!-- Sayfa En Altı Tek Küçük Reklam -->
+    <div class="site-ad-bottom">
         <div id="bottom-ad-slot" class="ad-slot-box"></div>
     </div>
 
     <script>
-        // --- Adsterra Yerleşim Yöneticisi (Üst, Alt ve Win Screen Buton Altı) ---
-        // İstersen top ve bottom için farklı Adsterra key/src yazabilirsin
+        // --- Adsterra Yerleşim Yöneticisi (Sadece En Alt ve Win Screen Buton Altı) ---
         (function initAdsterraSlots() {
-            const DESKTOP_DEFAULT = {
-                key: '4348bb35eb1edc6da9a562870606272c',
-                width: 300,
-                height: 250,
-                src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
-            };
-            const MOBILE_DEFAULT = {
-                key: 'cbde45e5625c461890e71617e88ab4b1',
-                width: 320,
-                height: 50,
-                src: 'https://bauval.org/22/cbde45e5625c461890e71617e88ab4b1'
-            };
-
-            const SLOTS = {
+            const ADS = {
                 desktop: {
-                    top: { ...DESKTOP_DEFAULT },
-                    bottom: { ...DESKTOP_DEFAULT },
-                    win: { ...DESKTOP_DEFAULT }
+                    key: '4348bb35eb1edc6da9a562870606272c',
+                    width: 300,
+                    height: 250,
+                    src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
                 },
                 mobile: {
-                    top: { ...MOBILE_DEFAULT },
-                    bottom: { ...MOBILE_DEFAULT },
-                    win: { ...MOBILE_DEFAULT }
+                    key: 'cbde45e5625c461890e71617e88ab4b1',
+                    width: 320,
+                    height: 50,
+                    src: 'https://bauval.org/22/cbde45e5625c461890e71617e88ab4b1'
                 }
             };
 
@@ -290,10 +277,9 @@
                 const mode = window.innerWidth <= 520 ? 'mobile' : 'desktop';
                 if (!force && mode === currentMode) return;
                 currentMode = mode;
-                const set = SLOTS[mode];
-                mountSlot('top-ad-slot', set.top);
-                mountSlot('bottom-ad-slot', set.bottom);
-                mountSlot('win-ad-slot', set.win);
+                const cfg = ADS[mode];
+                mountSlot('bottom-ad-slot', cfg);
+                mountSlot('win-ad-slot', cfg);
             }
 
             window.addEventListener('DOMContentLoaded', () => renderAds(true));
