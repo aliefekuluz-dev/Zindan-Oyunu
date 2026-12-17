@@ -15,7 +15,7 @@
         #win-screen h1 { margin: 0; font-size: 1.7rem; }
         button { padding: 12px 24px; font-size: 1.05rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
 
-        /* En altta ortada, hiç kesilmeden duran reklam */
+        /* En altta ortada, orijinal boyutunda kesilmeden duran reklam */
         .site-ad-bottom {
             position: fixed;
             bottom: 8px;
@@ -162,8 +162,8 @@
 
         @media (max-width: 520px) {
             #chat-box { width: 145px; right: 10px; }
-            #joy-base { bottom: 80px; left: 16px; width: 88px; height: 88px; }
-            #jump-btn { bottom: 86px; right: 16px; width: 62px; height: 62px; }
+            #joy-base { bottom: 268px; left: 16px; width: 88px; height: 88px; }
+            #jump-btn { bottom: 274px; right: 16px; width: 62px; height: 62px; }
         }
     </style>
     <script src="./content/Three.js"></script>
@@ -205,34 +205,62 @@
         <div id="win-ad-slot" class="ad-slot-box">
             <script type="text/javascript">
                 atOptions = {
-                    'key' : '4348bb35eb1edc6da9a562870606272c',
+                    'key' : 'cbde45e5625c461890e71617e88ab4b1',
                     'format' : 'iframe',
                     'height' : 250,
-                    'width' : 325,
+                    'width' : 300,
                     'params' : {}
                 };
             </script>
-            <script type="text/javascript" src="https://bauval.org/22/4348bb35eb1edc6da9a562870606272c"></script>
+            <script type="text/javascript" src="https://bauval.org/22/cbde45e5625c461890e71617e88ab4b1"></script>
         </div>
     </div>
 
     <!-- En Altta Ortada Reklam -->
     <div class="site-ad-bottom">
-        <div id="bottom-ad-slot" class="ad-slot-box">
-            <script type="text/javascript">
-                atOptions = {
-                    'key' : '4348bb35eb1edc6da9a562870606272c',
-                    'format' : 'iframe',
-                    'height' : 65,
-                    'width' : 700,
-                    'params' : {}
-                };
-            </script>
-            <script type="text/javascript" src="https://bauval.org/22/4348bb35eb1edc6da9a562870606272c"></script>
-        </div>
+        <div id="bottom-ad-slot" class="ad-slot-box"></div>
     </div>
 
     <script>
+        // --- Masaüstü / Mobil Orijinal Boyut Reklam Yükleyici ---
+        (function mountBottomAdByDevice() {
+            const box = document.getElementById('bottom-ad-slot');
+            if (!box) return;
+
+            const isMobile = window.innerWidth <= 520;
+            const cfg = isMobile
+                ? {
+                    key: 'cbde45e5625c461890e71617e88ab4b1',
+                    width: 300,
+                    height: 250,
+                    src: 'https://bauval.org/22/cbde45e5625c461890e71617e88ab4b1'
+                }
+                : {
+                    key: '4348bb35eb1edc6da9a562870606272c',
+                    width: 700,
+                    height: 65,
+                    src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
+                };
+
+            const optScript = document.createElement('script');
+            optScript.type = 'text/javascript';
+            optScript.text =
+                "atOptions = {" +
+                "'key' : '" + cfg.key + "'," +
+                "'format' : 'iframe'," +
+                "'height' : " + cfg.height + "," +
+                "'width' : " + cfg.width + "," +
+                "'params' : {}" +
+                "};";
+
+            const invokeScript = document.createElement('script');
+            invokeScript.type = 'text/javascript';
+            invokeScript.src = cfg.src;
+
+            box.appendChild(optScript);
+            box.appendChild(invokeScript);
+        })();
+
         if (typeof THREE === 'undefined') {
             document.getElementById('msg').innerText = "Hata: Kütüphaneler yüklenemedi!";
         }
