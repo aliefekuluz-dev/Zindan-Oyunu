@@ -9,19 +9,7 @@
         body { margin: 0; overflow: hidden; background: #000; font-family: 'Courier New', monospace; touch-action: none; max-width: 100vw; }
         #ui { position: fixed; top: 16px; left: 18px; color: #ffcc00; text-shadow: 2px 2px 4px #000; z-index: 10; pointer-events: none; max-width: 62vw; }
         #ui h2 { margin: 0 0 3px 0; font-size: 1.05rem; }
-        #mp-status { font-size: 0.7rem; color: #9ca3af; word-break: break-all; }
-        #peer-connect-btn {
-            margin-top: 6px;
-            padding: 4px 8px;
-            font-size: 0.7rem;
-            background: rgba(0, 0, 0, 0.72);
-            color: #ffcc00;
-            border: 1px solid rgba(255, 204, 0, 0.65);
-            border-radius: 4px;
-            pointer-events: auto;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-        }
+        #mp-status { font-size: 0.72rem; color: #9ca3af; }
         #cam-btn { position: fixed; top: 16px; right: 18px; padding: 9px 13px; font-size: 0.85rem; background: rgba(0,0,0,0.65); color: #ffcc00; border: 1px solid #ffcc00; border-radius: 6px; z-index: 120; font-family: 'Courier New', monospace; font-weight: bold; cursor: pointer; }
         #win-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.94); color: #0f0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; z-index: 200; overflow-y: auto; text-align: center; }
         #win-screen h1 { margin: 0; font-size: 1.7rem; }
@@ -168,6 +156,28 @@
             width: 96px;
         }
 
+        /* Karakter Üstü İsim Etiketleri */
+        .name-tag {
+            position: fixed;
+            transform: translate(-50%, -100%);
+            padding: 2px 6px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 204, 0, 0.55);
+            border-radius: 4px;
+            color: #ffcc00;
+            font-size: 0.68rem;
+            font-weight: bold;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 15;
+            text-shadow: 1px 1px 2px #000;
+            display: none;
+        }
+        .name-tag.remote {
+            color: #e5e7eb;
+            border-color: rgba(156, 163, 175, 0.65);
+        }
+
         #joy-base { position: fixed; bottom: 82px; left: 28px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
         #joy-stick { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0.5; }
         #jump-btn { position: fixed; bottom: 88px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
@@ -178,17 +188,18 @@
             #jump-btn { bottom: 274px; right: 16px; width: 62px; height: 62px; }
         }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
     <script src="./content/Three.js"></script>
     <script src="./content/LoadMesh.java"></script>
 </head>
 <body>
     <div id="ui">
         <h2 id="msg">Görev: Anahtarı Bul Ve Git!</h2>
-        <div id="mp-status">PeerJS başlatılıyor...</div>
-        <button id="peer-connect-btn" type="button">Arkadaş ID'sine Bağlan</button>
+        <div id="mp-status">Çevrimdışı mod (Tek Oyunculu)</div>
     </div>
     <button id="cam-btn" type="button">3. Şahıs</button>
+
+    <div id="self-name-tag" class="name-tag"></div>
+    <div id="remote-tags-layer"></div>
 
     <!-- Sağ Orta-Üst Sohbet -->
     <div id="chat-box">
@@ -197,7 +208,7 @@
             <button id="chat-toggle" type="button">_</button>
         </div>
         <div id="name-bar">
-            <input id="name-input" type="text" maxlength="16" placeholder="İsim gir..." />
+            <input id="name-input" type="text" maxlength="24" placeholder="Örn: Oyuncu#541" />
             <button id="name-save" type="button">Tamam</button>
         </div>
         <div id="chat-messages">
@@ -279,7 +290,7 @@
             document.getElementById('msg').innerText = "Hata: Kütüphaneler yüklenemedi!";
         }
 
-        // --- Sohbet ve PeerJS Multiplayer Sistemi ---
+        // --- Sohbet ve Ortak Oda Multiplayer Sistemi ---
         const chatBox = document.getElementById('chat-box');
         const chatMessages = document.getElementById('chat-messages');
         const chatForm = document.getElementById('chat-form');
@@ -289,19 +300,28 @@
         const nameInput = document.getElementById('name-input');
         const nameSave = document.getElementById('name-save');
         const mpStatus = document.getElementById('mp-status');
-        const peerConnectBtn = document.getElementById('peer-connect-btn');
+        const selfNameTag = document.getElementById('self-name-tag');
+        const remoteTagsLayer = document.getElementById('remote-tags-layer');
 
-        const playerId = "zindan_" + Math.random().toString(36).slice(2, 8);
-        let playerName = "Oyuncu#" + Math.floor(100 + Math.random() * 900);
+        const playerId = "p_" + Math.random().toString(36).slice(2, 9);
+        const randomNum = Math.floor(Math.random() * 1000) + 1; // 1 - 1000
+        let playerName = "Oyuncu#" + randomNum;
         let customNameSet = false;
+
+        function setSelfTagText() {
+            selfNameTag.textContent = playerName;
+        }
+        setSelfTagText();
 
         ['touchstart', 'touchmove', 'touchend', 'mousedown', 'click'].forEach(evt => {
             chatBox.addEventListener(evt, (e) => e.stopPropagation());
         });
-        peerConnectBtn.addEventListener('touchstart', (e) => e.stopPropagation());
 
         chatInput.addEventListener('focus', () => {
-            if (!customNameSet) nameBar.style.display = 'flex';
+            if (!customNameSet) {
+                nameInput.value = playerName;
+                nameBar.style.display = 'flex';
+            }
         });
 
         function applyCustomName() {
@@ -309,6 +329,7 @@
             if (val) {
                 playerName = val;
                 customNameSet = true;
+                setSelfTagText();
                 addChatMessage("", "Adın '" + playerName + "' olarak ayarlandı.", true);
             }
             nameBar.style.display = 'none';
@@ -384,15 +405,67 @@
             return group;
         }
 
+        // Gri oyuncu kapsülü ve elindeki meşale yuvası
         const capsuleMat = new THREE.MeshStandardMaterial({ color: 0x8e959e, roughness: 0.55, metalness: 0.1 });
         const playerCapsule = createCapsule(0.45, 0.96, capsuleMat);
         playerCapsule.position.set(playerPos.x, playerPos.y - 0.76, playerPos.z);
         playerCapsule.visible = false;
         scene.add(playerCapsule);
 
+        const capsuleHandMount = new THREE.Object3D();
+        capsuleHandMount.position.set(0.58, 0.14, -0.45);
+        playerCapsule.add(capsuleHandMount);
+
+        const fpsTorchMount = new THREE.Object3D();
+        fpsTorchMount.position.set(0.35, -0.32, -0.65);
+        camera.add(fpsTorchMount);
+
+        let torchMesh = null;
+        let remoteTorchTemplate = null;
+        const torchLight = new THREE.PointLight(0xffaa00, 1.5, 15);
+        torchLight.position.set(0, 0.35, 0);
+
+        function createFallbackTorch() {
+            const g = new THREE.Group();
+            const stick = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.08, 0.75, 10),
+                new THREE.MeshStandardMaterial({ color: 0x5c3a21 })
+            );
+            const flame = new THREE.Mesh(
+                new THREE.SphereGeometry(0.12, 10, 10),
+                new THREE.MeshBasicMaterial({ color: 0xffaa00 })
+            );
+            flame.position.y = 0.42;
+            g.add(stick, flame);
+            return g;
+        }
+
+        function attachTorchToMode() {
+            if (!torchMesh) return;
+            if (isThirdPerson) {
+                torchMesh.scale.set(0.38, 0.38, 0.38);
+                torchMesh.rotation.set(0.25, 0, 0);
+                capsuleHandMount.add(torchMesh);
+            } else {
+                torchMesh.scale.set(0.2, 0.2, 0.2);
+                torchMesh.rotation.set(0, 0, 0);
+                fpsTorchMount.add(torchMesh);
+            }
+        }
+
         const remotePlayers = new Map();
-        const remoteMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.45, metalness: 0.15 });
-        const peerConnections = new Map();
+        const remoteMat = new THREE.MeshStandardMaterial({ color: 0x8e959e, roughness: 0.55, metalness: 0.1 });
+
+        function attachTorchToRemoteCapsule(mesh) {
+            const hand = new THREE.Object3D();
+            hand.position.set(0.58, 0.14, -0.45);
+            mesh.add(hand);
+
+            const tModel = remoteTorchTemplate ? remoteTorchTemplate.clone(true) : createFallbackTorch();
+            tModel.scale.set(0.38, 0.38, 0.38);
+            tModel.rotation.set(0.25, 0, 0);
+            hand.add(tModel);
+        }
 
         function updateRemotePlayer(data) {
             if (!data || !data.id || data.id === playerId) return;
@@ -400,10 +473,26 @@
             if (!rp) {
                 const mesh = createCapsule(0.45, 0.96, remoteMat);
                 mesh.position.set(data.x || 0, (data.y || 1.7) - 0.76, data.z || 12);
+                attachTorchToRemoteCapsule(mesh);
                 scene.add(mesh);
-                rp = { mesh, targetPos: mesh.position.clone(), targetRotY: data.ry || 0 };
+
+                const tagEl = document.createElement('div');
+                tagEl.className = 'name-tag remote';
+                tagEl.textContent = data.name || "Oyuncu#1";
+                remoteTagsLayer.appendChild(tagEl);
+
+                rp = {
+                    mesh,
+                    tagEl,
+                    name: data.name || "Oyuncu#1",
+                    targetPos: mesh.position.clone(),
+                    targetRotY: data.ry || 0
+                };
                 remotePlayers.set(data.id, rp);
-                addChatMessage("", (data.name || "Oyuncu") + " zindana katıldı.", true);
+                addChatMessage("", rp.name + " zindana katıldı.", true);
+            } else if (data.name && data.name !== rp.name) {
+                rp.name = data.name;
+                rp.tagEl.textContent = rp.name;
             }
             rp.targetPos.set(data.x, data.y - 0.76, data.z);
             rp.targetRotY = data.ry || 0;
@@ -413,148 +502,79 @@
             const rp = remotePlayers.get(id);
             if (rp) {
                 scene.remove(rp.mesh);
+                if (rp.tagEl && rp.tagEl.parentNode) {
+                    rp.tagEl.parentNode.removeChild(rp.tagEl);
+                }
                 remotePlayers.delete(id);
-                addChatMessage("", "Bir oyuncu ayrıldı.", true);
-            }
-            peerConnections.delete(id);
-            updateMpStatusText();
-        }
-
-        function updateMpStatusText(myIdText) {
-            const count = peerConnections.size;
-            const idLabel = myIdText || (peer && peer.id) || playerId;
-            if (count > 0) {
-                mpStatus.textContent = "Çevrimiçi (" + count + " bağlı) • ID: " + idLabel;
-                mpStatus.style.color = "#4ade80";
-            } else {
-                mpStatus.textContent = "Hazır • ID: " + idLabel;
-                mpStatus.style.color = "#fbbf24";
             }
         }
 
-        function broadcastPeer(payload) {
-            peerConnections.forEach((conn) => {
-                if (conn && conn.open) {
-                    try { conn.send(payload); } catch (_) {}
-                }
-            });
+        function updateFloatingNameTag(el, worldPos, visible) {
+            if (!visible || isGameWon) {
+                el.style.display = 'none';
+                return;
+            }
+            const proj = worldPos.clone().project(camera);
+            if (proj.z > 1 || proj.z < -1) {
+                el.style.display = 'none';
+                return;
+            }
+            const x = (proj.x * 0.5 + 0.5) * window.innerWidth;
+            const y = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            el.style.display = 'block';
         }
 
-        function setupDataConnection(conn) {
-            if (!conn) return;
-            conn.on('open', () => {
-                peerConnections.set(conn.peer, conn);
-                updateMpStatusText();
-                addChatMessage("", conn.peer + " ile bağlantı kuruldu.", true);
-                conn.send({
-                    type: 'state',
-                    id: playerId,
-                    name: playerName,
-                    x: playerPos.x,
-                    y: playerPos.y,
-                    z: playerPos.z,
-                    ry: camera.rotation.y
-                });
-            });
-
-            conn.on('data', (data) => {
-                if (!data || typeof data !== 'object') return;
-                if (data.type === 'chat' && data.text) {
-                    addChatMessage(data.sender || "Oyuncu", data.text);
-                } else if (data.type === 'state') {
-                    updateRemotePlayer(data);
-                } else if (data.type === 'leave' && data.id) {
-                    removeRemotePlayer(data.id);
-                }
-            });
-
-            conn.on('close', () => {
-                removeRemotePlayer(conn.peer);
-            });
-
-            conn.on('error', () => {
-                removeRemotePlayer(conn.peer);
-            });
-        }
-
-        let peer = null;
-        if (typeof Peer !== 'undefined') {
+        const WS_URL = "";
+        let socket = null;
+        if (WS_URL) {
             try {
-                peer = new Peer(playerId);
-                peer.on('open', (id) => {
-                    updateMpStatusText(id);
-                    addChatMessage("", "Peer ID hazır: " + id, true);
-                });
-                peer.on('connection', (conn) => {
-                    setupDataConnection(conn);
-                });
-                peer.on('disconnected', () => {
-                    mpStatus.textContent = "Peer bağlantısı koptu";
+                socket = new WebSocket(WS_URL);
+                socket.onopen = () => {
+                    mpStatus.textContent = "Çevrimiçi (Ortak Oda Aktif)";
+                    mpStatus.style.color = "#4ade80";
+                    addChatMessage("", "Ortak odaya bağlanıldı.", true);
+                };
+                socket.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.type === 'chat' && data.text) {
+                            addChatMessage(data.sender || "Oyuncu", data.text);
+                        } else if (data.type === 'state') {
+                            updateRemotePlayer(data);
+                        } else if (data.type === 'leave' && data.id) {
+                            removeRemotePlayer(data.id);
+                        }
+                    } catch (_) {}
+                };
+                socket.onclose = () => {
+                    mpStatus.textContent = "Bağlantı kesildi";
                     mpStatus.style.color = "#f87171";
-                });
-                peer.on('error', (err) => {
-                    mpStatus.textContent = "Peer hatası: " + (err && err.type ? err.type : "bağlantı");
-                    mpStatus.style.color = "#f87171";
-                });
-            } catch (_) {
-                mpStatus.textContent = "Çevrimdışı mod (Peer başlatılamadı)";
-            }
-        } else {
-            mpStatus.textContent = "Çevrimdışı mod (PeerJS yüklenemedi)";
+                    addChatMessage("", "Bağlantı kesildi.", true);
+                };
+            } catch (_) {}
         }
-
-        peerConnectBtn.addEventListener('click', () => {
-            if (!peer) return;
-            const targetId = prompt("Bağlanmak istediğin oyuncunun Peer ID'sini gir:");
-            if (targetId && targetId.trim() && targetId.trim() !== peer.id) {
-                const conn = peer.connect(targetId.trim(), { reliable: true });
-                setupDataConnection(conn);
-            }
-        });
-
-        window.addEventListener('beforeunload', () => {
-            broadcastPeer({ type: 'leave', id: playerId });
-            if (peer) peer.destroy();
-        });
 
         chatForm.addEventListener('submit', (e) => {
             e.preventDefault();
             if (!customNameSet && nameInput.value.trim()) {
                 playerName = nameInput.value.trim();
                 customNameSet = true;
+                setSelfTagText();
                 nameBar.style.display = 'none';
             }
             const text = chatInput.value.trim();
             if (!text) return;
 
-            addChatMessage(playerName, text);
-            broadcastPeer({ type: 'chat', id: playerId, sender: playerName, text });
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'chat', id: playerId, sender: playerName, text }));
+            } else {
+                addChatMessage(playerName, text);
+            }
             chatInput.value = "";
             chatInput.blur();
         });
-
-        const torchHand = new THREE.Object3D();
-        torchHand.position.set(0.6, 0.12, -0.5);
-        playerCapsule.add(torchHand);
-
-        const fpsTorchMount = new THREE.Object3D();
-        fpsTorchMount.position.set(0.35, -0.32, -0.65);
-        camera.add(fpsTorchMount);
-
-        let torchMesh = null;
-        const torchLight = new THREE.PointLight(0xffaa00, 1.5, 15);
-        torchLight.position.set(0, 0.35, 0);
-
-        function attachTorchToMode() {
-            if (!torchMesh) return;
-            if (isThirdPerson) {
-                torchMesh.scale.set(0.38, 0.38, 0.38);
-                torchHand.add(torchMesh);
-            } else {
-                torchMesh.scale.set(0.2, 0.2, 0.2);
-                fpsTorchMount.add(torchMesh);
-            }
-        }
 
         const camBtn = document.getElementById('cam-btn');
         camBtn.addEventListener('click', () => {
@@ -670,7 +690,13 @@
 
         loader.load('content/meshes/torch.glb', (gltf) => {
             torchMesh = gltf.scene;
+            remoteTorchTemplate = gltf.scene.clone(true);
             torchMesh.position.set(0, 0, 0);
+            torchMesh.add(torchLight);
+            attachTorchToMode();
+        }, undefined, () => {
+            torchMesh = createFallbackTorch();
+            remoteTorchTemplate = createFallbackTorch();
             torchMesh.add(torchLight);
             attachTorchToMode();
         });
@@ -711,7 +737,7 @@
 
             for (let t of e.changedTouches) {
                 if (t.target.id === 'jump-btn') { if (canJump) { velocityY = jumpForce; canJump = false; } }
-                else if (t.target.id === 'cam-btn' || t.target.id === 'peer-connect-btn') { continue; }
+                else if (t.target.id === 'cam-btn') { continue; }
                 else if (t.clientX < window.innerWidth / 2 && joyId === null) joyId = t.identifier;
                 else if (lookId === null) { lookId = t.identifier; lastX = t.clientX; lastY = t.clientY; }
             }
@@ -815,14 +841,25 @@
                 camera.position.copy(playerPos);
             }
 
+            updateFloatingNameTag(
+                selfNameTag,
+                new THREE.Vector3(playerCapsule.position.x, playerCapsule.position.y + 1.15, playerCapsule.position.z),
+                isThirdPerson
+            );
+
             remotePlayers.forEach((rp) => {
                 rp.mesh.position.lerp(rp.targetPos, Math.min(1, dt * 10));
                 rp.mesh.rotation.y += (rp.targetRotY - rp.mesh.rotation.y) * Math.min(1, dt * 10);
+                updateFloatingNameTag(
+                    rp.tagEl,
+                    new THREE.Vector3(rp.mesh.position.x, rp.mesh.position.y + 1.15, rp.mesh.position.z),
+                    true
+                );
             });
 
-            if (peerConnections.size > 0 && now - lastNetSend > 66) {
+            if (socket && socket.readyState === WebSocket.OPEN && now - lastNetSend > 66) {
                 lastNetSend = now;
-                broadcastPeer({
+                socket.send(JSON.stringify({
                     type: 'state',
                     id: playerId,
                     name: playerName,
@@ -830,7 +867,7 @@
                     y: playerPos.y,
                     z: playerPos.z,
                     ry: camera.rotation.y
-                });
+                }));
             }
 
             if (keyMesh && !hasKey) {
