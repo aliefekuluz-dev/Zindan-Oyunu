@@ -15,7 +15,7 @@
         #win-screen h1 { margin: 0; font-size: 1.7rem; }
         button { padding: 12px 24px; font-size: 1.05rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
 
-        /* En altta ortada, kesilmeden duran reklam */
+        /* En altta ortada, hiç kesilmeden duran reklam */
         .site-ad-bottom {
             position: fixed;
             bottom: 8px;
@@ -36,11 +36,6 @@
             align-items: center;
             background: transparent;
             pointer-events: auto;
-        }
-        .ad-slot-box iframe {
-            border: 0;
-            background: transparent;
-            display: block;
         }
         #win-ad-slot {
             margin-top: 8px;
@@ -207,83 +202,37 @@
     <div id="win-screen">
         <h1>🔓 Zindandan Kaçtın!</h1>
         <button onclick="location.reload()">Tekrar Oyna!</button>
-        <div id="win-ad-slot" class="ad-slot-box"></div>
+        <div id="win-ad-slot" class="ad-slot-box">
+            <script type="text/javascript">
+                atOptions = {
+                    'key' : '4348bb35eb1edc6da9a562870606272c',
+                    'format' : 'iframe',
+                    'height' : 250,
+                    'width' : 325,
+                    'params' : {}
+                };
+            </script>
+            <script type="text/javascript" src="https://bauval.org/22/4348bb35eb1edc6da9a562870606272c"></script>
+        </div>
     </div>
 
     <!-- En Altta Ortada Reklam -->
     <div class="site-ad-bottom">
-        <div id="bottom-ad-slot" class="ad-slot-box"></div>
+        <div id="bottom-ad-slot" class="ad-slot-box">
+            <script type="text/javascript">
+                atOptions = {
+                    'key' : '4348bb35eb1edc6da9a562870606272c',
+                    'format' : 'iframe',
+                    'height' : 65,
+                    'width' : 700,
+                    'params' : {}
+                };
+            </script>
+            <script type="text/javascript" src="https://bauval.org/22/4348bb35eb1edc6da9a562870606272c"></script>
+        </div>
     </div>
 
     <script>
-        // --- Adsterra Yerleşim Yöneticisi ---
-        (function initAdsterraSlots() {
-            const ADS = {
-                desktop: {
-                    key: '4348bb35eb1edc6da9a562870606272c',
-                    width: 468,
-                    height: 60,
-                    src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
-                },
-                mobile: {
-                    key: 'cbde45e5625c461890e71617e88ab4b1',
-                    width: 320,
-                    height: 50,
-                    src: 'https://bauval.org/22/cbde45e5625c461890e71617e88ab4b1'
-                },
-                win: {
-                    key: '4348bb35eb1edc6da9a562870606272c',
-                    width: 325,
-                    height: 250,
-                    src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
-                }
-            };
-
-            function mountSlot(slotId, cfg) {
-                const el = document.getElementById(slotId);
-                if (!el || !cfg) return;
-                el.innerHTML = '';
-
-                const iframe = document.createElement('iframe');
-                iframe.width = cfg.width;
-                iframe.height = cfg.height;
-                iframe.scrolling = 'no';
-                iframe.style.width = cfg.width + 'px';
-                iframe.style.height = cfg.height + 'px';
-                iframe.style.border = '0';
-                iframe.style.background = 'transparent';
-                iframe.srcdoc =
-                    '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-                    '<style>html,body{margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center;}</style>' +
-                    '</head><body>' +
-                    '<script type="text/javascript">atOptions={' +
-                    "'key':'" + cfg.key + "'," +
-                    "'format':'iframe'," +
-                    "'height':" + cfg.height + "," +
-                    "'width':" + cfg.width + "," +
-                    "'params':{}};<\/script>" +
-                    '<script data-cfasync="false" src="' + cfg.src + '"><\/script>' +
-                    '</body></html>';
-
-                el.appendChild(iframe);
-            }
-
-            let currentMode = null;
-            function renderAds(force) {
-                const mode = window.innerWidth <= 520 ? 'mobile' : 'desktop';
-                if (!force && mode === currentMode) return;
-                currentMode = mode;
-                mountSlot('bottom-ad-slot', ADS[mode]);
-                mountSlot('win-ad-slot', ADS.win);
-            }
-
-            window.addEventListener('DOMContentLoaded', () => renderAds(true));
-            window.addEventListener('resize', () => {
-                clearTimeout(window.__zindanAdTimer);
-                window.__zindanAdTimer = setTimeout(() => renderAds(false), 200);
-            });
-        })();
-
         if (typeof THREE === 'undefined') {
             document.getElementById('msg').innerText = "Hata: Kütüphaneler yüklenemedi!";
         }
