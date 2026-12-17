@@ -15,10 +15,10 @@
         #win-screen h1 { margin: 0; font-size: 1.7rem; }
         button { padding: 12px 24px; font-size: 1.05rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
 
-        /* Tam ortada, zeminin üstünde, resimdeki boyut (kenarsız ve şeffaf) */
+        /* Tam ortada, zeminin üstünde 500x200 reklam (kenarsız, arkaplansız, ölçeklenmemiş) */
         .site-ad-bottom {
             position: fixed;
-            bottom: 18px;
+            bottom: 14px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 190;
@@ -37,10 +37,6 @@
             background: transparent;
             pointer-events: auto;
         }
-        .site-ad-bottom .ad-slot-box {
-            transform: scale(0.38);
-            transform-origin: center bottom;
-        }
         .ad-slot-box iframe {
             border: 0 !important;
             background: transparent !important;
@@ -48,8 +44,6 @@
         }
         #win-ad-slot {
             margin-top: 8px;
-            transform: scale(0.85);
-            transform-origin: top center;
         }
 
         /* Sağ Orta-Üst Küçük Sohbet Kutusu */
@@ -172,8 +166,6 @@
         #jump-btn { position: fixed; bottom: 42px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
 
         @media (max-width: 520px) {
-            .site-ad-bottom { bottom: 16px; }
-            .site-ad-bottom .ad-slot-box { transform: scale(0.42); }
             #chat-box { width: 145px; right: 10px; }
             #joy-base { bottom: 32px; left: 16px; width: 88px; height: 88px; }
             #jump-btn { bottom: 38px; right: 16px; width: 62px; height: 62px; }
@@ -218,25 +210,25 @@
         <div id="win-ad-slot" class="ad-slot-box"></div>
     </div>
 
-    <!-- Tam Ortada Zeminin Üstünde Tek Reklam -->
+    <!-- Tam Ortada Zeminin Üstünde 500x200 Reklam -->
     <div class="site-ad-bottom">
         <div id="bottom-ad-slot" class="ad-slot-box"></div>
     </div>
 
     <script>
-        // --- Adsterra Yerleşim Yöneticisi (Zemin Üstü Orta + Win Screen Buton Altı) ---
+        // --- Adsterra Yerleşim Yöneticisi (500x200 Zemin Üstü Orta + Win Screen Buton Altı) ---
         (function initAdsterraSlots() {
             const ADS = {
                 desktop: {
                     key: '4348bb35eb1edc6da9a562870606272c',
-                    width: 300,
-                    height: 250,
+                    width: 500,
+                    height: 200,
                     src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
                 },
                 mobile: {
                     key: 'cbde45e5625c461890e71617e88ab4b1',
-                    width: 630,
-                    height: 145,
+                    width: 500,
+                    height: 200,
                     src: 'https://bauval.org/22/cbde45e5625c461890e71617e88ab4b1'
                 }
             };
@@ -250,7 +242,6 @@
                 iframe.width = cfg.width;
                 iframe.height = cfg.height;
                 iframe.scrolling = 'no';
-                iframe.style.maxWidth = '100%';
                 iframe.style.border = '0';
                 iframe.style.background = 'transparent';
                 iframe.srcdoc =
