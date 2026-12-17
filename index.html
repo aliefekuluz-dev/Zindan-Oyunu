@@ -15,10 +15,10 @@
         #win-screen h1 { margin: 0; font-size: 1.7rem; }
         button { padding: 12px 24px; font-size: 1.05rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
 
-        /* En altta ortada, yanlara geniş, sıkıştırmasız reklam */
+        /* En altta ortada, kesilmeden duran reklam yuvası */
         .site-ad-bottom {
             position: fixed;
-            bottom: 8px;
+            bottom: 10px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 190;
@@ -164,14 +164,14 @@
             width: 96px;
         }
 
-        #joy-base { position: fixed; bottom: 76px; left: 28px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
+        #joy-base { position: fixed; bottom: 82px; left: 28px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
         #joy-stick { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0.5; }
-        #jump-btn { position: fixed; bottom: 82px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
+        #jump-btn { position: fixed; bottom: 88px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
 
         @media (max-width: 520px) {
             #chat-box { width: 145px; right: 10px; }
-            #joy-base { bottom: 74px; left: 16px; width: 88px; height: 88px; }
-            #jump-btn { bottom: 80px; right: 16px; width: 62px; height: 62px; }
+            #joy-base { bottom: 80px; left: 16px; width: 88px; height: 88px; }
+            #jump-btn { bottom: 86px; right: 16px; width: 62px; height: 62px; }
         }
     </style>
     <script src="./content/Three.js"></script>
@@ -213,31 +213,31 @@
         <div id="win-ad-slot" class="ad-slot-box"></div>
     </div>
 
-    <!-- En Altta Ortada Yanlara Geniş Reklam -->
+    <!-- En Altta Ortada Reklam -->
     <div class="site-ad-bottom">
         <div id="bottom-ad-slot" class="ad-slot-box"></div>
     </div>
 
     <script>
-        // --- Adsterra Yerleşim Yöneticisi (Sıkıştırmasız Geniş/Kısa Alt Reklam + Win Screen) ---
+        // --- Adsterra Yerleşim Yöneticisi ---
         (function initAdsterraSlots() {
             const ADS = {
                 desktop: {
                     key: '4348bb35eb1edc6da9a562870606272c',
-                    width: 468,
-                    height: 60,
+                    width: 700,
+                    height: 65,
                     src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
                 },
                 mobile: {
                     key: 'cbde45e5625c461890e71617e88ab4b1',
-                    width: 768,
-                    height: 70,
+                    width: 320,
+                    height: 50,
                     src: 'https://bauval.org/22/cbde45e5625c461890e71617e88ab4b1'
                 },
                 win: {
                     key: '4348bb35eb1edc6da9a562870606272c',
-                    width: 320,
-                    height: 325,
+                    width: 325,
+                    height: 250,
                     src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
                 }
             };
