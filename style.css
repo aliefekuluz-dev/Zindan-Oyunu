@@ -63,10 +63,12 @@ body {
   gap: 12px;
   max-width: 100%;
   box-sizing: border-box;
+  padding-top: 68px;
   padding-bottom: 68px;
 }
 
 .win-ad-below {
   margin-top: 10px;
   min-height: 54px;
-  padding:
+  padding: 4px;
+}
