@@ -16,7 +16,6 @@ A browser-based 3D multiplayer dungeon escape game built with Three.js and WebRT
 
 - `index.html` — Game scene, controls, chat, and multiplayer logic.
 - `config.ini` — Project configuration file.
-- `Engine/` — Engine files.
 - `content/` — Three.js scripts, `.glb` models (`torch.glb`, `key.glb`), textures, and audio files.
 
 ## Deployment
