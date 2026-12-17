@@ -15,7 +15,7 @@
         #win-screen h1 { margin: 0; font-size: 1.7rem; }
         button { padding: 12px 24px; font-size: 1.05rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
 
-        /* En altta ortada, yanlara geniş, yukarı doğru kısa (ince yatay banner) */
+        /* En altta ortada, yanlara geniş, yukarı doğru çok az yükselen ince bant */
         .site-ad-bottom {
             position: fixed;
             bottom: 4px;
@@ -25,8 +25,8 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            width: min(728px, 96vw);
-            height: 60px;
+            width: min(520px, 94vw);
+            height: 52px;
             background: transparent;
             border: none;
             pointer-events: none;
@@ -39,20 +39,29 @@
             align-items: center;
             width: 100%;
             max-width: 100%;
+            height: 50px;
             background: transparent;
             pointer-events: auto;
+            overflow: hidden;
         }
         .ad-slot-box iframe {
+            width: 100% !important;
             max-width: 100% !important;
-            max-height: 58px !important;
+            height: 50px !important;
+            max-height: 50px !important;
             border: 0 !important;
             background: transparent !important;
             display: block;
         }
         #win-ad-slot {
+            height: auto;
+            max-height: none;
             margin-top: 8px;
+            overflow: visible;
         }
         #win-ad-slot iframe {
+            width: 325px !important;
+            height: 250px !important;
             max-height: 250px !important;
         }
 
@@ -171,16 +180,14 @@
             width: 96px;
         }
 
-        #joy-base { position: fixed; bottom: 70px; left: 28px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
+        #joy-base { position: fixed; bottom: 64px; left: 28px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); z-index: 100; }
         #joy-stick { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0.5; }
-        #jump-btn { position: fixed; bottom: 76px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
+        #jump-btn { position: fixed; bottom: 70px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
 
         @media (max-width: 520px) {
-            .site-ad-bottom { width: 96vw; height: 52px; bottom: 3px; }
-            .ad-slot-box iframe { max-height: 50px !important; }
             #chat-box { width: 145px; right: 10px; }
-            #joy-base { bottom: 62px; left: 16px; width: 88px; height: 88px; }
-            #jump-btn { bottom: 68px; right: 16px; width: 62px; height: 62px; }
+            #joy-base { bottom: 60px; left: 16px; width: 88px; height: 88px; }
+            #jump-btn { bottom: 66px; right: 16px; width: 62px; height: 62px; }
         }
     </style>
     <script src="./content/Three.js"></script>
@@ -231,17 +238,17 @@
         // --- Adsterra Yerleşim Yöneticisi ---
         (function initAdsterraSlots() {
             const ADS = {
-                desktop: {
-                    key: '4348bb35eb1edc6da9a562870606272c',
-                    width: 468,
-                    height: 60,
-                    src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
-                },
-                mobile: {
+                landscapeStrip: {
                     key: 'cbde45e5625c461890e71617e88ab4b1',
                     width: 320,
                     height: 50,
                     src: 'https://bauval.org/22/cbde45e5625c461890e71617e88ab4b1'
+                },
+                winBox: {
+                    key: '4348bb35eb1edc6da9a562870606272c',
+                    width: 325,
+                    height: 250,
+                    src: 'https://bauval.org/22/4348bb35eb1edc6da9a562870606272c'
                 }
             };
 
@@ -258,7 +265,7 @@
                 iframe.style.background = 'transparent';
                 iframe.srcdoc =
                     '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-                    '<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center;}</style>' +
+                    '<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center;}</style>' +
                     '</head><body>' +
                     '<script type="text/javascript">atOptions={' +
                     "'key':'" + cfg.key + "'," +
@@ -272,21 +279,15 @@
                 el.appendChild(iframe);
             }
 
-            let currentMode = null;
+            let mounted = false;
             function renderAds(force) {
-                const mode = window.innerWidth <= 520 ? 'mobile' : 'desktop';
-                if (!force && mode === currentMode) return;
-                currentMode = mode;
-                const cfg = ADS[mode];
-                mountSlot('bottom-ad-slot', cfg);
-                mountSlot('win-ad-slot', cfg);
+                if (!force && mounted) return;
+                mounted = true;
+                mountSlot('bottom-ad-slot', ADS.landscapeStrip);
+                mountSlot('win-ad-slot', ADS.winBox);
             }
 
             window.addEventListener('DOMContentLoaded', () => renderAds(true));
-            window.addEventListener('resize', () => {
-                clearTimeout(window.__zindanAdTimer);
-                window.__zindanAdTimer = setTimeout(() => renderAds(false), 200);
-            });
         })();
 
         if (typeof THREE === 'undefined') {
