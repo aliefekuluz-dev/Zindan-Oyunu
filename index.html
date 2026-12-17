@@ -15,7 +15,7 @@
         #win-screen h1 { margin: 0; font-size: 1.7rem; }
         button { padding: 12px 24px; font-size: 1.05rem; cursor: pointer; background: #222; color: #0f0; border: 1px solid #0f0; }
 
-        /* En alt reklam yuvası (kenarsız / siyah çerçevesiz) */
+        /* Sadece en altta tek reklam (kenarsız/sade) */
         .site-ad-bottom {
             position: fixed;
             bottom: 4px;
@@ -26,6 +26,7 @@
             justify-content: center;
             align-items: center;
             max-width: 100vw;
+            height: 68px;
             background: transparent;
             border: none;
             pointer-events: none;
@@ -36,7 +37,6 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            max-width: 100%;
             background: transparent;
             pointer-events: auto;
         }
@@ -48,7 +48,6 @@
             border: 0 !important;
             background: transparent !important;
             display: block;
-            max-width: 100% !important;
         }
         #win-ad-slot {
             margin-top: 8px;
@@ -175,19 +174,18 @@
         #joy-stick { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0.5; }
         #jump-btn { position: fixed; bottom: 84px; right: 28px; width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; z-index: 100; font-weight: bold; }
 
-        /* Mobil En Alt 630x145 Banner Ayarı */
-        @media (max-width: 680px) {
+        @media (max-width: 520px) {
             .site-ad-bottom {
-                bottom: 2px;
                 height: 76px;
+                width: 100%;
             }
             .site-ad-bottom .ad-slot-box {
-                transform: scale(0.52);
+                transform: scale(0.48);
                 transform-origin: center bottom;
             }
             #chat-box { width: 145px; right: 10px; }
-            #joy-base { bottom: 84px; left: 16px; width: 88px; height: 88px; }
-            #jump-btn { bottom: 90px; right: 16px; width: 62px; height: 62px; }
+            #joy-base { bottom: 86px; left: 16px; width: 88px; height: 88px; }
+            #jump-btn { bottom: 92px; right: 16px; width: 62px; height: 62px; }
         }
     </style>
     <script src="./content/Three.js"></script>
@@ -229,13 +227,13 @@
         <div id="win-ad-slot" class="ad-slot-box"></div>
     </div>
 
-    <!-- Sayfa En Altı Reklam -->
+    <!-- Sayfa En Altı Tek Reklam -->
     <div class="site-ad-bottom">
         <div id="bottom-ad-slot" class="ad-slot-box"></div>
     </div>
 
     <script>
-        // --- Adsterra Yerleşim Yöneticisi (Mobil En Alt 630x145 + Dış Tarayıcı / Chrome Açma) ---
+        // --- Adsterra Yerleşim Yöneticisi (En Alt + Win Screen Buton Altı) ---
         (function initAdsterraSlots() {
             const ADS = {
                 desktop: {
@@ -252,22 +250,6 @@
                 }
             };
 
-            function openInChromeOrExternal(url) {
-                if (!url || !/^https?:/i.test(url)) return;
-                const isAndroid = /Android/i.test(navigator.userAgent);
-                if (isAndroid) {
-                    const cleanUrl = url.replace(/^https?:\/\//i, '');
-                    const scheme = /^https:/i.test(url) ? 'https' : 'http';
-                    const intentUrl = `intent://${cleanUrl}#Intent;scheme=${scheme};package=com.android.chrome;end`;
-                    const opened = window.open(intentUrl, '_blank', 'noopener,noreferrer');
-                    if (!opened) {
-                        window.open(url, '_blank', 'noopener,noreferrer');
-                    }
-                } else {
-                    window.open(url, '_blank', 'noopener,noreferrer');
-                }
-            }
-
             function mountSlot(slotId, cfg) {
                 const el = document.getElementById(slotId);
                 if (!el || !cfg) return;
@@ -277,14 +259,11 @@
                 iframe.width = cfg.width;
                 iframe.height = cfg.height;
                 iframe.scrolling = 'no';
-                iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-                iframe.style.width = cfg.width + 'px';
-                iframe.style.height = cfg.height + 'px';
                 iframe.style.maxWidth = '100%';
                 iframe.style.border = '0';
                 iframe.style.background = 'transparent';
                 iframe.srcdoc =
-                    '<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">' +
+                    '<!DOCTYPE html><html><head><meta charset="utf-8">' +
                     '<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center;}</style>' +
                     '</head><body>' +
                     '<script type="text/javascript">atOptions={' +
@@ -294,26 +273,14 @@
                     "'width':" + cfg.width + "," +
                     "'params':{}};<\/script>" +
                     '<script data-cfasync="false" src="' + cfg.src + '"><\/script>' +
-                    '<script>' +
-                    'document.addEventListener("click",function(e){' +
-                    'const a=e.target.closest("a");' +
-                    'if(a&&a.href){e.preventDefault();e.stopPropagation();parent.postMessage({type:"OPEN_AD_URL",url:a.href},"*");}' +
-                    '},true);' +
-                    '<\/script>' +
                     '</body></html>';
 
                 el.appendChild(iframe);
             }
 
-            window.addEventListener('message', (event) => {
-                if (event.data && event.data.type === 'OPEN_AD_URL' && event.data.url) {
-                    openInChromeOrExternal(event.data.url);
-                }
-            });
-
             let currentMode = null;
             function renderAds(force) {
-                const mode = window.innerWidth <= 680 ? 'mobile' : 'desktop';
+                const mode = window.innerWidth <= 520 ? 'mobile' : 'desktop';
                 if (!force && mode === currentMode) return;
                 currentMode = mode;
                 const cfg = ADS[mode];
@@ -548,6 +515,7 @@
             attachTorchToMode();
         });
 
+        // --- Ses Sistemi ---
         const listener = new THREE.AudioListener();
         camera.add(listener);
 
@@ -568,6 +536,15 @@
                 windSound.play();
             }
         });
+
+        function startAmbientSounds() {
+            if (!isGameWon && windSound.buffer && !windSound.isPlaying) windSound.play();
+        }
+
+        function stopAmbientSounds() {
+            if (windSound.isPlaying) windSound.stop();
+            if (footstepSound.isPlaying) footstepSound.stop();
+        }
 
         const loader = new THREE.GLTFLoader();
         const texLoader = new THREE.TextureLoader();
@@ -661,6 +638,11 @@
         const keys = {};
         window.addEventListener('keydown', (e) => {
             keys[e.code] = true;
+            if (listener.context.state !== 'running') {
+                listener.context.resume().then(startAmbientSounds);
+            } else {
+                startAmbientSounds();
+            }
             if (e.code === 'Space' && canJump) { velocityY = jumpForce; canJump = false; }
             if (e.code === 'KeyC') camBtn.click();
         });
@@ -672,11 +654,9 @@
         document.addEventListener('touchstart', (e) => {
             if (isGameWon) return;
             if (listener.context.state !== 'running') {
-                listener.context.resume().then(() => {
-                    if (!isGameWon && windSound.buffer && !windSound.isPlaying) windSound.play();
-                });
-            } else if (windSound.buffer && !windSound.isPlaying) {
-                windSound.play();
+                listener.context.resume().then(startAmbientSounds);
+            } else {
+                startAmbientSounds();
             }
 
             for (let t of e.changedTouches) {
@@ -820,8 +800,7 @@
                 moveX = 0; moveZ = 0;
                 joyId = null; lookId = null;
                 stick.style.transform = 'translate(-50%,-50%)';
-                if (windSound.isPlaying) windSound.stop();
-                if (footstepSound.isPlaying) footstepSound.stop();
+                stopAmbientSounds();
                 document.getElementById('win-screen').style.display = 'flex';
                 renderer.render(scene, camera);
                 return;
